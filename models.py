@@ -52,6 +52,19 @@ class ExitPlan(BaseModel):
     risk_reward_ratio: float
     max_holding_days: Optional[int] = None
     exit_triggers: List[str]
+class FnOPlan(BaseModel):
+    underlying: str
+option_side: Literal["CALL", "PUT", "BOTH", "NONE"]
+strategy_type: Literal["BULL_CALL_SPREAD", "BULL_PUT_SPREAD", "BEAR_CALL_SPREAD", "BEAR_PUT_SPREAD", "IRON_CONDOR", "NO_TRADE"]
+buy_strike: Optional[float] = None
+sell_strike: Optional[float] = None
+expiry_type: Literal["WEEKLY", "MONTHLY"]
+lot_size: int
+net_debit_or_margin: float
+max_loss_amount: float
+max_profit_amount: float
+rationale: str
+expiry_exit_rule: str
 
 
 class TradeBlueprint(BaseModel):
@@ -60,3 +73,4 @@ class TradeBlueprint(BaseModel):
     best_stock: StockCandidate
     entry_plan: EntryPlan
     exit_plan: ExitPlan
+fno_plan: Optional[FnOPlan] = None
