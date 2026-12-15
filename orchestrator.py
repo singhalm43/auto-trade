@@ -1,6 +1,7 @@
 import argparse
 import json
 from config import settings
+from learning_engine import evaluate_and_summarize, record_trade
 from models import TradeBlueprint
 from agents import (
     MarketStudyAgent,
@@ -12,7 +13,8 @@ from agents import (
 
 
 def run_pipeline(region: str, demo_mode: bool = False) -> TradeBlueprint:
-    context = {"region": region}
+    learning_summary = evaluate_and_summarize(demo_mode=demo_mode)
+    context = {"region": region, "learning_summary": learning_summary}
 
     market_agent = MarketStudyAgent(demo_mode=demo_mode)
     context["market_outlook"] = market_agent.run(context)
@@ -29,13 +31,16 @@ def run_pipeline(region: str, demo_mode: bool = False) -> TradeBlueprint:
     exit_agent = ExitStrategyAgent(demo_mode=demo_mode)
     context["exit_plan"] = exit_agent.run(context)
 
-    return TradeBlueprint(
+    blueprint = TradeBlueprint(
         market_outlook=context["market_outlook"],
         sector_risks=context["sector_risks"],
         best_stock=context["best_stock"],
         entry_plan=context["entry_plan"],
         exit_plan=context["exit_plan"],
     )
+    if not demo_mode:
+        record_trade(blueprint)
+    return blueprint
 
 
 if __name__ == "__main__":
