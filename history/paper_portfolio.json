@@ -1,5 +1,5 @@
 {
-  "cash": 63447.45,
+  "cash": 45408.8,
   "realized_pnl": 0.0,
   "open_positions": [
     {
@@ -24,6 +24,17 @@
       "t1_booked": false,
       "strategy": "BULL_CALL_SPREAD",
       "status": "FILLED_PAPER_FNO"
+    },
+    {
+      "opened_at": "2026-12-15T08:09:00.093627+00:00",
+      "ticker": "TCS.NS",
+      "qty": 7,
+      "entry_price": 2576.95,
+      "stop_loss": 2448.1,
+      "target_1": 2770.22,
+      "target_2": 2899.07,
+      "t1_booked": false,
+      "status": "FILLED_PAPER"
     }
   ],
   "closed_trades": []
