@@ -3,6 +3,7 @@ import json
 from config import settings
 from learning_engine import evaluate_and_summarize, record_trade
 from models import TradeBlueprint
+from paper_broker import execute_paper_order, sync_paper_positions
 from agents import (
     MarketStudyAgent,
     SectorRiskAgent,
@@ -12,8 +13,9 @@ from agents import (
 )
 
 
-def run_pipeline(region: str, demo_mode: bool = False) -> TradeBlueprint:
+def run_pipeline(region: str, demo_mode: bool = False) -> dict:
     learning_summary = evaluate_and_summarize(demo_mode=demo_mode)
+    sync_paper_positions(demo_mode=demo_mode)
     context = {"region": region, "learning_summary": learning_summary}
 
     market_agent = MarketStudyAgent(demo_mode=demo_mode)
@@ -38,9 +40,11 @@ def run_pipeline(region: str, demo_mode: bool = False) -> TradeBlueprint:
         entry_plan=context["entry_plan"],
         exit_plan=context["exit_plan"],
     )
+    result = blueprint.model_dump()
     if not demo_mode:
         record_trade(blueprint)
-    return blueprint
+        result["paper_execution"] = execute_paper_order(blueprint)
+    return result
 
 
 if __name__ == "__main__":
@@ -49,5 +53,5 @@ if __name__ == "__main__":
     parser.add_argument("--demo", action="store_true", help="Run with offline sample data")
     args = parser.parse_args()
 
-    blueprint = run_pipeline(region=args.region, demo_mode=args.demo)
-    print(json.dumps(blueprint.model_dump(), indent=2))
+    output = run_pipeline(region=args.region, demo_mode=args.demo)
+    print(json.dumps(output, indent=2))
