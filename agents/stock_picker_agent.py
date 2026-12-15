@@ -17,6 +17,7 @@ class StockPickerAgent(BaseAgent):
         region = context.get("region", "IN")
         outlook: MarketOutlook = context["market_outlook"]
         sector_reports: List[SectorRiskReport] = context["sector_risks"]
+        learning_summary: str = context.get("learning_summary", "")
         favored = [s.sector for s in sector_reports if s.allocation_stance == "overweight"]
 
         if self.demo_mode:
@@ -65,9 +66,11 @@ class StockPickerAgent(BaseAgent):
             f"You are {self.name}. {self.role}\n"
             f"Market Outlook: {outlook.model_dump_json()}\n"
             f"Sector Risk Reports: {[s.model_dump() for s in sector_reports]}\n"
+            f"Past Performance Feedback:\n{learning_summary}\n"
             f"Live Watchlist Snapshots: {snapshots}\n\n"
             "Select the single best stock from the watchlist (prioritizing overweight sectors, "
-            "strong fundamentals, and healthy momentum). Set selected=True."
+            "strong fundamentals, healthy momentum, and avoiding tickers that recently stopped out). "
+            "Set selected=True."
         )
         candidate = generate_structured(prompt, StockCandidate)
         candidate.selected = True
