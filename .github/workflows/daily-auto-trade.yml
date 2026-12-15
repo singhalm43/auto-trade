@@ -1,1 +1,57 @@
+name: Daily Auto-Trade Pipeline
 
+on:
+  schedule:
+    # Runs Monday-Friday at 03:30 UTC (09:00 AM IST)
+    - cron: "30 3 * * 1-5"
+  workflow_dispatch:
+    inputs:
+      region:
+        description: "Market region (IN or US)"
+        required: true
+        default: "IN"
+        type: choice
+        options:
+          - IN
+          - US
+      demo:
+        description: "Run in offline demo mode"
+        required: false
+        default: false
+        type: boolean
+
+jobs:
+  run-pipeline:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run 5-Agent Auto-Trade Pipeline
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          MARKET_REGION: ${{ inputs.region || 'IN' }}
+        run: |
+          if [ "${{ inputs.demo }}" = "true" ]; then
+            python orchestrator.py --region "$MARKET_REGION" --demo > trade_blueprint.json
+          else
+            python orchestrator.py --region "$MARKET_REGION" > trade_blueprint.json
+          fi
+          cat trade_blueprint.json
+
+      - name: Upload Trade Blueprint Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: trade-blueprint-${{ github.run_number }}
+          path: trade_blueprint.json
