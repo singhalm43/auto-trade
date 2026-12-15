@@ -2,7 +2,6 @@ name: Daily Auto-Trade Pipeline
 
 on:
   schedule:
-    # Runs Monday-Friday at 03:30 UTC (09:00 AM IST)
     - cron: "30 3 * * 1-5"
   workflow_dispatch:
     inputs:
@@ -19,6 +18,9 @@ on:
         required: false
         default: false
         type: boolean
+
+permissions:
+  contents: write
 
 jobs:
   run-pipeline:
@@ -49,6 +51,15 @@ jobs:
             python orchestrator.py --region "$MARKET_REGION" > trade_blueprint.json
           fi
           cat trade_blueprint.json
+
+      - name: Commit Trade Journal Updates
+        if: ${{ inputs.demo != true }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add history/trade_log.json
+          git diff --cached --quiet || git commit -m "chore: update trade journal"
+          git push
 
       - name: Upload Trade Blueprint Artifact
         uses: actions/upload-artifact@v4
