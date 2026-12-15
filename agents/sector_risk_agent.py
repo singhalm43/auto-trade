@@ -11,6 +11,7 @@ class SectorRiskAgent(BaseAgent):
     def run(self, context: dict[str, Any]) -> List[SectorRiskReport]:
         region = context.get("region", "IN")
         outlook: MarketOutlook = context["market_outlook"]
+        learning_summary: str = context.get("learning_summary", "")
 
         if self.demo_mode:
             return [
@@ -40,9 +41,11 @@ class SectorRiskAgent(BaseAgent):
         prompt = (
             f"You are {self.name}. {self.role}\n"
             f"Market Region: {region}\n"
-            f"Current Market Outlook: {outlook.model_dump_json()}\n\n"
+            f"Current Market Outlook: {outlook.model_dump_json()}\n"
+            f"Past Performance Feedback:\n{learning_summary}\n\n"
             "Evaluate 4 major equity sectors for this market (e.g., Information Technology, "
-            "Banking & Financials, Healthcare/Pharma, Energy/Metals). For each sector, assign a "
+            "Banking & Financials, Healthcare/Pharma, Energy/Metals). Learn from past outcomes: "
+            "increase risk_score for sectors with recent stop-outs. For each sector, assign a "
             "risk_score (1=lowest risk, 10=highest risk), list key_risks and tailwinds, and "
             "set allocation_stance ('overweight', 'neutral', or 'avoid')."
         )
