@@ -1,0 +1,30 @@
+{
+  "cash": 63447.45,
+  "realized_pnl": 0.0,
+  "open_positions": [
+    {
+      "opened_at": "2026-12-15T07:34:09.776677+00:00",
+      "ticker": "HDFCBANK.NS",
+      "qty": 35,
+      "entry_price": 847.93,
+      "stop_loss": 805.53,
+      "target_1": 911.52,
+      "target_2": 953.92,
+      "t1_booked": false,
+      "status": "FILLED_PAPER"
+    },
+    {
+      "opened_at": "2026-12-15T07:34:09.776888+00:00",
+      "ticker": "HDFCBANK.NS_BULL_CALL_SPREAD_MONTHLY",
+      "qty": 550,
+      "entry_price": 6875.0,
+      "stop_loss": 0.0,
+      "target_1": 17187.5,
+      "target_2": 27500.0,
+      "t1_booked": false,
+      "strategy": "BULL_CALL_SPREAD",
+      "status": "FILLED_PAPER_FNO"
+    }
+  ],
+  "closed_trades": []
+}
