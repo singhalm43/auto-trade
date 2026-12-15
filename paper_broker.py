@@ -128,3 +128,34 @@ def execute_paper_order(blueprint: TradeBlueprint) -> Dict[str, Any]:
     portfolio["open_positions"].append(order)
     _save_portfolio(portfolio)
     return {"status": "FILLED_PAPER", "order": order, "portfolio": portfolio}
+
+def execute_fno_paper_order(blueprint: TradeBlueprint) -> Dict[str, Any]:
+    """Place a simulated defined-risk F&O paper spread capped at 10% of virtual capital."""
+    fno = blueprint.fno_plan
+    if not fno or fno.strategy_type == "NO_TRADE":
+        return {"status": "NO_TRADE", "reason": fno.rationale if fno else "No F&O plan"}
+    portfolio = _load_portfolio()
+    max_risk = portfolio["cash"] * 0.10
+    if fno.max_loss_amount > max_risk or fno.net_debit_or_margin > portfolio["cash"]:
+        return {"status": "SKIPPED", "reason": f"Exceeds 10% risk cap ({max_risk:.2f}) or available cash"}
+
+    symbol = f"{fno.underlying}_{fno.strategy_type}_{fno.expiry_type}"
+    if any(p["ticker"] == symbol for p in portfolio["open_positions"]):
+        return {"status": "SKIPPED", "reason": f"Already holding open F&O spread in {symbol}"}
+
+    portfolio["cash"] = round(portfolio["cash"] - fno.net_debit_or_margin, 2)
+    order = {
+        "opened_at": datetime.now(timezone.utc).isoformat(),
+        "ticker": symbol,
+        "qty": fno.lot_size,
+        "entry_price": fno.net_debit_or_margin,
+        "stop_loss": round(max(fno.net_debit_or_margin - fno.max_loss_amount, 0.0), 2),
+        "target_1": round(fno.net_debit_or_margin + fno.max_profit_amount * 0.5, 2),
+        "target_2": round(fno.net_debit_or_margin + fno.max_profit_amount, 2),
+        "t1_booked": False,
+        "strategy": fno.strategy_type,
+        "status": "FILLED_PAPER_FNO",
+    }
+    portfolio["open_positions"].append(order)
+    _save_portfolio(portfolio)
+    return {"status": "FILLED_PAPER_FNO", "order": order, "portfolio": portfolio}
