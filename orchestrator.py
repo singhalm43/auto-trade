@@ -1,0 +1,48 @@
+import argparse
+import json
+from config import settings
+from models import TradeBlueprint
+from agents import (
+    MarketStudyAgent,
+    SectorRiskAgent,
+    StockPickerAgent,
+    EntryPriceAgent,
+    ExitStrategyAgent,
+)
+
+
+def run_pipeline(region: str, demo_mode: bool = False) -> TradeBlueprint:
+    context = {"region": region}
+
+    market_agent = MarketStudyAgent(demo_mode=demo_mode)
+    context["market_outlook"] = market_agent.run(context)
+
+    sector_agent = SectorRiskAgent(demo_mode=demo_mode)
+    context["sector_risks"] = sector_agent.run(context)
+
+    stock_agent = StockPickerAgent(demo_mode=demo_mode)
+    context["best_stock"] = stock_agent.run(context)
+
+    entry_agent = EntryPriceAgent(demo_mode=demo_mode)
+    context["entry_plan"] = entry_agent.run(context)
+
+    exit_agent = ExitStrategyAgent(demo_mode=demo_mode)
+    context["exit_plan"] = exit_agent.run(context)
+
+    return TradeBlueprint(
+        market_outlook=context["market_outlook"],
+        sector_risks=context["sector_risks"],
+        best_stock=context["best_stock"],
+        entry_plan=context["entry_plan"],
+        exit_plan=context["exit_plan"],
+    )
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="Auto-Trade 5-Agent Pipeline")
+    parser.add_argument("--region", default=settings.MARKET_REGION, choices=["IN", "US"])
+    parser.add_argument("--demo", action="store_true", help="Run with offline sample data")
+    args = parser.parse_args()
+
+    blueprint = run_pipeline(region=args.region, demo_mode=args.demo)
+    print(json.dumps(blueprint.model_dump(), indent=2))
