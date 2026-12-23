@@ -94,5 +94,17 @@
     "target_2": 1821.71,
     "status": "OPEN",
     "outcome_pct": null
+  },
+  {
+    "created_at": "2026-12-23T04:19:52.379208+00:00",
+    "regime": "neutral",
+    "sector": "Banking & Financials",
+    "ticker": "ICICIBANK.NS",
+    "entry_price": 1627.0,
+    "stop_loss": 1545.65,
+    "target_1": 1749.02,
+    "target_2": 1830.38,
+    "status": "OPEN",
+    "outcome_pct": null
   }
 ]
