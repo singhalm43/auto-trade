@@ -1,5 +1,5 @@
 {
-  "cash": 23107.36,
+  "cash": 17018.5,
   "realized_pnl": 0.0,
   "open_positions": [
     {
@@ -55,6 +55,17 @@
       "stop_loss": 1550.44,
       "target_1": 1754.44,
       "target_2": 1836.05,
+      "t1_booked": false,
+      "status": "FILLED_PAPER"
+    },
+    {
+      "opened_at": "2026-12-24T04:21:20.411886+00:00",
+      "ticker": "SUNPHARMA.NS",
+      "qty": 3,
+      "entry_price": 2029.62,
+      "stop_loss": 1928.14,
+      "target_1": 2181.84,
+      "target_2": 2283.32,
       "t1_booked": false,
       "status": "FILLED_PAPER"
     }
